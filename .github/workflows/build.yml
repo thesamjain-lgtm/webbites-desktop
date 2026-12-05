@@ -1,0 +1,50 @@
+# Builds the Windows installer on GitHub's own Windows computers.
+# - Every change pushed to "main": tests, then the installer (Actions → the run → Artifacts) to try out.
+# - Actions → "Build the Windows app" → Run workflow, with "Publish a release" ticked: the installer is published as a
+#   GitHub release (the website's download link points to the latest one) and installed apps update themselves to it.
+#   Raise "version" in package.json first – each release needs a new version.
+# Signing: when the code-signing certificate is bought, its details go into the repository's Settings → Secrets and
+# variables → Actions (see README.md); until then the installer is unsigned and Windows warns "unknown publisher".
+name: Build the Windows app
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish it as a release (the download link and updates)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the tools
+        run: npm install --no-audit --no-fund
+      - name: Test
+        run: npm test
+      - name: Build the installer
+        if: ${{ !inputs.release }}
+        run: npx electron-builder --win --publish never
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+      - name: Build and publish the release
+        if: ${{ inputs.release }}
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WebBites-for-Business-Setup
+          path: dist/*.exe
+          if-no-files-found: error

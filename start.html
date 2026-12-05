@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' file:; img-src 'self' file:">
+<title>Web Bites for Business</title>
+<style>
+  :root { --ink: #1c2633; --muted: #5d6673; --line: #e4e0d8; --bg: #fbfaf7; --card: #fff; --brand: #1f5a96; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { width: min(560px, calc(100vw - 32px)); text-align: center; }
+  img { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { font-size: 26px; margin: 16px 0 4px; }
+  p { color: var(--muted); margin: 0 0 24px; }
+  .choices { display: grid; gap: 12px; }
+  button { display: block; width: 100%; text-align: left; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+  button:hover, button:focus-visible { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px rgba(31, 90, 150, .15); }
+  button b { display: block; font-size: 17px; }
+  button span { color: var(--muted); font-size: 14px; }
+  small { display: block; margin-top: 20px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <img src="build/icon.png" alt="">
+  <h1>Web Bites for Business</h1>
+  <p>Who uses this computer? You can change it later: menu <b>Web Bites</b>.</p>
+  <div class="choices">
+    <button type="button" data-kind="owner"><b>The owner</b><span>Sign in to all your businesses – dashboard.webbites.co</span></button>
+    <button type="button" data-kind="staff"><b>Staff – manager, cashier or kitchen</b><span>Billing counter, kitchen screen, orders – roles.webbites.co</span></button>
+  </div>
+  <small>Bills and kitchen tickets print straight to your printer: menu <b>Printing</b>.</small>
+</main>
+<script src="start.js"></script>
+</body>
+</html>

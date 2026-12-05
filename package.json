@@ -1,0 +1,45 @@
+{
+  "name": "webbites-desktop",
+  "productName": "Web Bites for Business",
+  "version": "1.0.0",
+  "description": "Web Bites for Business for Windows – the billing counter, kitchen and dashboard, printing straight to the printer.",
+  "author": "Web Bites Services Private Limited",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.7.2"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.15.5"
+  },
+  "build": {
+    "appId": "co.webbites.business",
+    "productName": "Web Bites for Business",
+    "copyright": "Copyright © Web Bites Services Private Limited",
+    "files": ["main.js", "lib.js", "preload.js", "start.html", "start.js", "offline.html", "build/icon.png", "build/icon.ico", "package.json"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "WebBites-for-Business-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Web Bites for Business",
+      "uninstallDisplayName": "Web Bites for Business",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [{ "provider": "github", "releaseType": "release" }]
+  }
+}
