@@ -2,7 +2,7 @@
 # - Every change pushed to "main": tests, then the installer (Actions → the run → Artifacts) to try out.
 # - Actions → "Build the Windows app" → Run workflow, with "Publish a release" ticked: the installer is published as a
 #   GitHub release (the website's download link points to the latest one) and installed apps update themselves to it.
-#   Raise "version" in package.json first – each release needs a new version.
+#   Raise "version" in package.json first – each release needs a new version (the same version twice is refused).
 # Signing: when the code-signing certificate is bought, its details go into the repository's Settings → Secrets and
 # variables → Actions (see README.md); until then the installer is unsigned and Windows warns "unknown publisher".
 name: Build the Windows app
@@ -31,18 +31,22 @@ jobs:
       - name: Test
         run: npm test
       - name: Build the installer
-        if: ${{ !inputs.release }}
         run: npx electron-builder --win --publish never
         env:
           CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-      - name: Build and publish the release
+      # the release: its tag made here, then the installer, its block map and latest.yml (what installed apps check
+      # for updates) attached – one step, so a release is never left half-made
+      - name: Publish the release
         if: ${{ inputs.release }}
-        run: npx electron-builder --win --publish always
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if gh release view "v$V" >/dev/null 2>&1; then echo "::error::Version $V is already released – raise \"version\" in package.json, then run this again."; exit 1; fi
+          ls dist/WebBites-for-Business-Setup.exe dist/WebBites-for-Business-Setup.exe.blockmap dist/latest.yml
+          gh release create "v$V" dist/WebBites-for-Business-Setup.exe dist/WebBites-for-Business-Setup.exe.blockmap dist/latest.yml --target "$GITHUB_SHA" --title "Web Bites for Business $V" --notes "The Windows app, version $V. Download: WebBites-for-Business-Setup.exe – installed apps update themselves."
       - uses: actions/upload-artifact@v7
         with:
           name: WebBites-for-Business-Setup
