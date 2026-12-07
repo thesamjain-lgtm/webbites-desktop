@@ -1,8 +1,8 @@
 'use strict';
-// Web Bites for Business – the Windows app. It opens Web Bites' own website (dashboard.webbites.co for owners,
+// WebBites for Business – the Windows app. It opens WebBites' own website (dashboard.webbites.co for owners,
 // roles.webbites.co for staff) in its own window, so every change to the website reaches it at once, and adds what a
 // browser cannot do: printing bills and kitchen tickets straight to the chosen printer with no print box, starting
-// with Windows, and updating itself. Only Web Bites' own pages open inside it; the website gets no access to the
+// with Windows, and updating itself. Only WebBites' own pages open inside it; the website gets no access to the
 // computer beyond "print this page on that printer" (preload.js).
 const { app, BrowserWindow, Menu, ipcMain, shell, session, dialog } = require('electron');
 const path = require('path');
@@ -13,7 +13,10 @@ const L = require('./lib');
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch { /* a build without it */ }
 
-const APP_NAME = 'Web Bites for Business';
+const APP_NAME = 'WebBites for Business';
+// 1.0.2: the app is now called "WebBites for Business" – its settings and sign-ins stay in the folder the earlier versions
+// used ("Web Bites for Business"), so an updated computer keeps who uses it, its printers and staying signed in
+app.setPath('userData', path.join(app.getPath('appData'), 'Web Bites for Business'));
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 app.setAppUserModelId('co.webbites.business');
 
@@ -48,7 +51,7 @@ function createWindow() {
     if (cfg.dontAskOnClose || app.quitting) return;
     e.preventDefault(); if (asking) return; asking = true;
     dialog.showMessageBox(win, { type: 'question', title: APP_NAME, buttons: ['Close', 'Keep open'], defaultId: 1, cancelId: 1, noLink: true,
-      message: 'Close Web Bites for Business?', detail: 'Online orders and kitchen tickets set to print on this computer will not print until you open it again.', checkboxLabel: 'Do not ask again' })
+      message: 'Close WebBites for Business?', detail: 'Online orders and kitchen tickets set to print on this computer will not print until you open it again.', checkboxLabel: 'Do not ask again' })
       .then(({ response, checkboxChecked }) => { asking = false; if (response !== 0) return; if (checkboxChecked) { cfg.dontAskOnClose = true; saveCfg(); } app.quitting = true; app.quit(); }, () => { asking = false; });
   });
   win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
@@ -59,7 +62,7 @@ function createWindow() {
   openStart();
 }
 
-// ---- every window and page: only Web Bites' own pages inside; links elsewhere open in the computer's browser ----
+// ---- every window and page: only WebBites' own pages inside; links elsewhere open in the computer's browser ----
 const LOCAL = ['start.html', 'offline.html'].map((f) => pathToFileURL(path.join(__dirname, f)).href);
 const localPage = (url) => LOCAL.some((f) => String(url || '') === f || String(url || '').startsWith(`${f}?`) || String(url || '').startsWith(`${f}#`));
 app.on('web-contents-created', (e, contents) => {
@@ -85,7 +88,7 @@ app.on('web-contents-created', (e, contents) => {
   });
 });
 
-// ---- permissions: USB printers / cash drawers (Web Serial), notifications, clipboard … for Web Bites' pages only ----
+// ---- permissions: USB printers / cash drawers (Web Serial), notifications, clipboard … for WebBites' pages only ----
 function setPermissions() {
   const s = session.defaultSession;
   s.setPermissionRequestHandler((wc, permission, cb, details) => cb(L.mayAllow(permission, (details && details.requestingUrl) || wc.getURL())));
@@ -110,7 +113,7 @@ ipcMain.handle('wb:printers', async (e) => {
 });
 let printing = Promise.resolve();
 ipcMain.handle('wb:print', (e, opts) => {
-  if (!fromOurs(e)) return { ok: false, error: 'Not a Web Bites page' };
+  if (!fromOurs(e)) return { ok: false, error: 'Not a WebBites page' };
   const job = async () => {
     const printers = await e.sender.getPrintersAsync();
     const o = L.printOptions(opts, printers, cfg.defaultPrinter);
@@ -133,7 +136,7 @@ ipcMain.handle('wb:retry', (e, url) => {
 // ---- a test slip on the default printer (menu) ----
 function testPrint(deviceName) {
   const t = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, javascript: false } });
-  const html = `<!doctype html><meta charset="utf-8"><style>@page{margin:0}body{font:14px monospace;width:72mm;margin:0;padding:4mm 2mm;text-align:center}h1{font-size:18px;margin:0 0 6px}</style><h1>Web Bites</h1><div>Test print</div><div>${new Date().toLocaleString('en-IN')}</div><div>${(deviceName || 'Default printer').replace(/[<>&]/g, '')}</div><div>— — —</div>`;
+  const html = `<!doctype html><meta charset="utf-8"><style>@page{margin:0}body{font:14px monospace;width:72mm;margin:0;padding:4mm 2mm;text-align:center}h1{font-size:18px;margin:0 0 6px}</style><h1>WebBites</h1><div>Test print</div><div>${new Date().toLocaleString('en-IN')}</div><div>${(deviceName || 'Default printer').replace(/[<>&]/g, '')}</div><div>— — —</div>`;
   t.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).then(() => t.webContents.print({ silent: true, deviceName: deviceName || undefined, margins: { marginType: 'none' } }, (ok, why) => {
     t.destroy(); if (!ok) dialog.showMessageBox(win, { type: 'error', title: APP_NAME, message: 'The test slip did not print', detail: String(why || '') });
   }));
@@ -146,7 +149,7 @@ async function buildMenu() {
   const pick = (name) => { cfg.defaultPrinter = name || null; saveCfg(); buildMenu(); };
   const startOn = app.getLoginItemSettings().openAtLogin;
   const template = [
-    { label: 'Web Bites', submenu: [
+    { label: 'WebBites', submenu: [
       { label: 'Home', accelerator: 'Alt+Home', click: () => openStart() },
       { label: 'Owner sign-in (dashboard.webbites.co)', type: 'radio', checked: cfg.start === 'owner', click: () => { cfg.start = 'owner'; saveCfg(); openStart(); } },
       { label: 'Staff sign-in (roles.webbites.co)', type: 'radio', checked: cfg.start === 'staff', click: () => { cfg.start = 'staff'; saveCfg(); openStart(); } },

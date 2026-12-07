@@ -1,5 +1,5 @@
 'use strict';
-// What the pages may ask of the app – and nothing more. Web Bites' own pages get `window.webbitesDesktop`: the app's
+// What the pages may ask of the app – and nothing more. WebBites' own pages get `window.webbitesDesktop`: the app's
 // version, this computer's printers and "print this page on that printer, with no print box". The app's own choice and
 // offline pages get only "open the owner's / staff's sign-in" and "try again". No other page gets anything.
 const { contextBridge, ipcRenderer } = require('electron');

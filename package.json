@@ -1,8 +1,8 @@
 {
   "name": "webbites-desktop",
-  "productName": "Web Bites for Business",
-  "version": "1.0.1",
-  "description": "Web Bites for Business for Windows – the billing counter, kitchen and dashboard, printing straight to the printer.",
+  "productName": "WebBites for Business",
+  "version": "1.0.2",
+  "description": "WebBites for Business for Windows – the billing counter, kitchen and dashboard, printing straight to the printer.",
   "author": "Web Bites Services Private Limited",
   "license": "UNLICENSED",
   "private": true,
@@ -22,7 +22,7 @@
   },
   "build": {
     "appId": "co.webbites.business",
-    "productName": "Web Bites for Business",
+    "productName": "WebBites for Business",
     "copyright": "Copyright © Web Bites Services Private Limited",
     "files": ["main.js", "lib.js", "preload.js", "start.html", "start.js", "offline.html", "build/icon.png", "build/icon.ico", "package.json"],
     "directories": { "output": "dist", "buildResources": "build" },
@@ -36,8 +36,8 @@
       "perMachine": false,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Web Bites for Business",
-      "uninstallDisplayName": "Web Bites for Business",
+      "shortcutName": "WebBites for Business",
+      "uninstallDisplayName": "WebBites for Business",
       "deleteAppDataOnUninstall": false
     },
     "publish": [{ "provider": "github", "releaseType": "release" }]

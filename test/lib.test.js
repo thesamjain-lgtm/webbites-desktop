@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const L = require('../lib');
 
-test('only Web Bites\' own pages open inside the app', () => {
+test('only WebBites\' own pages open inside the app', () => {
   for (const u of ['https://webbites.co/', 'https://dashboard.webbites.co/orders', 'https://roles.webbites.co/', 'https://admin.webbites.co/x?y=1']) assert.ok(L.isOurs(u), u);
   for (const u of ['http://dashboard.webbites.co/', 'https://webbites.co.evil.com/', 'https://evilwebbites.co/', 'https://dashboard.webbites.co@evil.com/', 'https://user:pw@webbites.co/', 'file:///C:/x', 'javascript:alert(1)', '', null, 'not a url']) assert.ok(!L.isOurs(u), String(u));
 });
@@ -31,7 +31,7 @@ test('printing: a printer of this computer by its exact name, else this PC\'s de
   assert.equal(L.printOptions({ silent: false }, ps).silent, true);
 });
 
-test('permissions: USB printers, notifications and the rest for Web Bites\' pages only', () => {
+test('permissions: USB printers, notifications and the rest for WebBites\' pages only', () => {
   assert.ok(L.mayAllow('serial', 'https://roles.webbites.co/')); assert.ok(L.mayAllow('geolocation', 'https://dashboard.webbites.co/stores'));
   assert.ok(!L.mayAllow('serial', 'https://evil.com/')); assert.ok(!L.mayAllow('usb', 'https://roles.webbites.co/')); assert.ok(!L.mayAllow('openExternal', 'https://roles.webbites.co/'));
 });

@@ -46,7 +46,7 @@ jobs:
           V=$(node -p "require('./package.json').version")
           if gh release view "v$V" >/dev/null 2>&1; then echo "::error::Version $V is already released – raise \"version\" in package.json, then run this again."; exit 1; fi
           ls dist/WebBites-for-Business-Setup.exe dist/WebBites-for-Business-Setup.exe.blockmap dist/latest.yml
-          gh release create "v$V" dist/WebBites-for-Business-Setup.exe dist/WebBites-for-Business-Setup.exe.blockmap dist/latest.yml --target "$GITHUB_SHA" --title "Web Bites for Business $V" --notes "The Windows app, version $V. Download: WebBites-for-Business-Setup.exe – installed apps update themselves."
+          gh release create "v$V" dist/WebBites-for-Business-Setup.exe dist/WebBites-for-Business-Setup.exe.blockmap dist/latest.yml --target "$GITHUB_SHA" --title "WebBites for Business $V" --notes "The Windows app, version $V. Download: WebBites-for-Business-Setup.exe – installed apps update themselves."
       - uses: actions/upload-artifact@v7
         with:
           name: WebBites-for-Business-Setup

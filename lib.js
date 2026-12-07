@@ -1,8 +1,8 @@
 'use strict';
-// The rules of the Web Bites for Business Windows app that need no Electron – kept here so they can be tested with
+// The rules of the WebBites for Business Windows app that need no Electron – kept here so they can be tested with
 // plain Node (npm test). main.js uses them for every window.
 
-// Web Bites' own addresses: webbites.co and its sub-addresses (dashboard., roles., business., admin. …). Only these
+// WebBites' own addresses: webbites.co and its sub-addresses (dashboard., roles., business., admin. …). Only these
 // open inside the app; everything else opens in the computer's own browser.
 const HOME = 'webbites.co';
 const START = {
@@ -12,7 +12,7 @@ const START = {
 
 function parse(url) { try { return new URL(String(url)); } catch { return null; } }
 
-// one of Web Bites' own pages, over https
+// one of WebBites' own pages, over https
 function isOurs(url) {
   const u = parse(url); if (!u || u.protocol !== 'https:' || u.username || u.password) return false;
   const h = u.hostname.toLowerCase();
@@ -53,7 +53,7 @@ function printOptions(opts, printers, fallback) {
   return { silent: true, printBackground: true, deviceName, copies, margins: { marginType: 'none' } };
 }
 
-// the permissions Web Bites' pages may have (USB printers and cash drawers, notifications, the clipboard, full screen,
+// the permissions WebBites' pages may have (USB printers and cash drawers, notifications, the clipboard, full screen,
 // the camera for photos and the location for the store's map); nothing for any other page
 const ALLOWED = ['serial', 'notifications', 'clipboard-read', 'clipboard-sanitized-write', 'fullscreen', 'media', 'geolocation'];
 function mayAllow(permission, url) { return ALLOWED.includes(permission) && isOurs(url); }

@@ -1,6 +1,6 @@
-# Web Bites for Business – Windows app
+# WebBites for Business – Windows app
 
-The Windows app of Web Bites for Business. It opens Web Bites' own website in its own window (owners:
+The Windows app of WebBites for Business. It opens WebBites' own website in its own window (owners:
 dashboard.webbites.co, staff: roles.webbites.co), so every change to the website reaches it at once – the app itself
 changes only rarely. What it adds to the website:
 
@@ -10,7 +10,7 @@ changes only rarely. What it adds to the website:
 - Updates itself from this repository's releases.
 - USB printers "straight to the printer" and the cash drawer (Web Serial) work too.
 
-Safety: only Web Bites' own addresses (`webbites.co` and `*.webbites.co`, over https) open inside the app; every other
+Safety: only WebBites' own addresses (`webbites.co` and `*.webbites.co`, over https) open inside the app; every other
 link opens in the computer's own browser. The pages get no access to the computer except the list of printers and
 "print this page on that printer" (`preload.js`). Pages run sandboxed with context isolation and no Node.js.
 
@@ -20,7 +20,7 @@ link opens in the computer's own browser. The pages get no access to the compute
 |---|---|
 | `main.js` | The app: window, menu, printing, permissions, updates |
 | `lib.js` | Its rules (which pages, which links, print options) – tested with plain Node |
-| `preload.js` | What Web Bites' pages may ask of the app |
+| `preload.js` | What WebBites' pages may ask of the app |
 | `start.html`, `offline.html`, `start.js` | "Who uses this computer?" and "No internet" |
 | `build/icon.ico`, `build/icon.png` | The icon |
 | `.github/workflows/build.yml` | Builds the installer on GitHub's Windows computers |
