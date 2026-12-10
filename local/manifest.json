@@ -1,0 +1,9 @@
+{
+  "name": "WebBites Local",
+  "short_name": "WebBites Local",
+  "start_url": "/local/",
+  "scope": "/local/",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#3d4b5c"
+}

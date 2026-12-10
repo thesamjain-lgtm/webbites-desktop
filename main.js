@@ -9,6 +9,8 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const L = require('./lib');
+const H = require('./hub');
+const os = require('os');
 
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch { /* a build without it */ }
@@ -133,6 +135,61 @@ ipcMain.handle('wb:retry', (e, url) => {
   return true;
 });
 
+// ---- 1.2.0: WebBites Local – this computer as the outlet's hub, or joined to one (hub.js) ----
+// The website's This device → WebBites Local asks for these; only WebBites' own pages may. The hub keeps a short
+// journal of what the outlet's devices do offline; it never sends anything to WebBites.
+let hub = null; let hubErr = ''; let lastOk = 0;
+const pcName = () => { try { return os.hostname(); } catch { return 'This computer'; } };
+async function startHub() {
+  if (hub) return;
+  const h = H.createHub({ dir: app.getPath('userData'), store: cfg.local.store, name: cfg.local.name || pcName() });
+  try { await h.start(); hub = h; hubErr = ''; } catch (e) { hubErr = e && e.code === 'EADDRINUSE' ? `Another program is using port ${H.PORT} on this computer.` : 'The hub could not start on this computer.'; }
+}
+const memberOf = () => (cfg.local && cfg.local.role === 'MEMBER' ? H.member(cfg.local) : null);
+const ok = (p) => p.then((r) => { lastOk = Date.now(); return r; });
+ipcMain.handle('wb:local', async (e, what, arg) => {
+  if (!fromOurs(e)) return null;
+  const a = arg && typeof arg === 'object' ? arg : {};
+  const lc = cfg.local || null;
+  switch (String(what)) {
+    case 'status': {
+      if (!lc) return { role: null, name: pcName() };
+      if (lc.role === 'HUB') return hub ? { ...hub.status(), error: '' } : { role: 'HUB', name: lc.name, orgId: lc.store.orgId, storeId: lc.store.storeId, storeName: lc.store.storeName, devices: [], error: hubErr || 'Starting…' };
+      return { role: 'MEMBER', name: lc.name, hubName: lc.hubName, orgId: lc.orgId, storeId: lc.storeId, storeName: lc.storeName, address: lc.base, connected: Date.now() - lastOk < 20000 };
+    }
+    case 'makeHub': {
+      if (lc) throw new Error('This computer is already part of WebBites Local. Leave it first.');
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(String(a.storeId || '')) || !/^[A-Za-z0-9_-]{1,80}$/.test(String(a.orgId || ''))) throw new Error('Choose the store first.');
+      cfg.local = { role: 'HUB', name: String(a.name || pcName()).slice(0, 40), store: { orgId: a.orgId, storeId: a.storeId, storeName: String(a.storeName || '').slice(0, 80) } }; saveCfg();
+      await startHub(); if (!hub) { const m = hubErr; cfg.local = null; saveCfg(); throw new Error(m); }
+      return { ...hub.status(), code: hub.newCode() };
+    }
+    case 'newCode': if (!hub) throw new Error('This computer is not the hub.'); return hub.newCode();
+    case 'setMenu': return hub ? hub.setMenu(a.menu) : false; // 1.2.0: the menu phones and kiosks order from
+    case 'removeDevice': return hub ? hub.removeDevice(String(a.id || '')) : false;
+    case 'stopHub': if (hub) { await hub.stop(); hub = null; } if (lc && lc.role === 'HUB') { cfg.local = null; saveCfg(); } return true;
+    case 'find': return H.findHubs(4000);
+    case 'join': {
+      if (lc) throw new Error('This computer is already part of WebBites Local. Leave it first.');
+      const r = await H.joinHub({ address: a.address, code: a.code, name: String(a.name || pcName()).slice(0, 40) });
+      if (a.storeId && r.storeId !== a.storeId) throw new Error(`That hub is for ${r.storeName || 'another store'}. Open this store's hub, or choose that store here.`);
+      cfg.local = { role: 'MEMBER', base: r.base, token: r.token, hubId: r.hubId, epoch: r.epoch, hubName: r.name, name: String(a.name || pcName()).slice(0, 40), orgId: r.orgId, storeId: r.storeId, storeName: r.storeName }; saveCfg();
+      lastOk = Date.now(); return { role: 'MEMBER', hubName: r.name, storeName: r.storeName };
+    }
+    case 'leave': if (lc && lc.role === 'MEMBER') { cfg.local = null; saveCfg(); } return true;
+    case 'send': {
+      const list = Array.isArray(a.entries) ? a.entries.slice(0, 500) : [];
+      if (hub) return hub.send(list);
+      const m = memberOf(); return m ? ok(m.send(list)) : null;
+    }
+    case 'pull': {
+      if (hub) return hub.pull({ since: a.since, epoch: a.epoch });
+      const m = memberOf(); return m ? ok(m.pull({ since: a.since, epoch: a.epoch, wait: Math.min(25000, Number(a.wait) || 0) })) : null;
+    }
+    default: return null;
+  }
+});
+
 // ---- a test slip on the default printer (menu) ----
 function testPrint(deviceName) {
   const t = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, javascript: false } });
@@ -213,4 +270,6 @@ app.whenReady().then(() => {
   createWindow();
   buildMenu();
   watchUpdates();
+  if (cfg.local && cfg.local.role === 'HUB') startHub(); // 1.2.0: the outlet's hub starts with the app
 });
+app.on('will-quit', () => { if (hub) hub.stop(); });

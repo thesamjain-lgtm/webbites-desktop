@@ -1,7 +1,7 @@
 {
   "name": "webbites-desktop",
   "productName": "WebBites for Business",
-  "version": "1.0.2",
+  "version": "1.2.0",
   "description": "WebBites for Business for Windows – the billing counter, kitchen and dashboard, printing straight to the printer.",
   "author": "Web Bites Services Private Limited",
   "license": "UNLICENSED",
@@ -24,7 +24,7 @@
     "appId": "co.webbites.business",
     "productName": "WebBites for Business",
     "copyright": "Copyright © Web Bites Services Private Limited",
-    "files": ["main.js", "lib.js", "preload.js", "start.html", "start.js", "offline.html", "build/icon.png", "build/icon.ico", "package.json"],
+    "files": ["main.js", "lib.js", "hub.js", "local/**", "preload.js", "start.html", "start.js", "offline.html", "build/icon.png", "build/icon.ico", "package.json"],
     "directories": { "output": "dist", "buildResources": "build" },
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],

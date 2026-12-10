@@ -43,7 +43,7 @@ test('the user agent: without "Electron", with the app\'s name and version', () 
 
 test('the app\'s files: what the installer packs exists, the pages allow no inline script and no outside content', () => {
   const fs = require('fs'); const path = require('path'); const pkg = require('../package.json');
-  for (const f of pkg.build.files) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);
+  for (const f of pkg.build.files) assert.ok(fs.existsSync(path.join(__dirname, '..', f.replace(/\/\*\*$/, ''))), f); // 1.2.0: local/** – the phone page's folder
   for (const f of ['start.html', 'offline.html']) {
     const h = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
     assert.match(h, /Content-Security-Policy" content="default-src 'none'/); assert.ok(!/<script>/.test(h) && !/https?:\/\/[^"]*\.(js|css)/.test(h), f);
